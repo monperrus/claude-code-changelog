@@ -48,3 +48,40 @@ def test_mail_body_header_and_priorities():
     assert body.startswith("Sent by `/x/bin/claude-code-changelog`")
     assert body.index("Most important") < body.index("2.1.2")
     assert "Most important" not in mail_body(rs, "s", None)
+
+
+RENDERED = """# Claude Code changelog
+
+Run `claude --version` to check your installed version.
+
+**2.1.353**
+
+December 18, 2026
+
+**Added**
+
+* Added X
+
+**90 bug fixes**
+
+* Fixed Y
+
+**2.1.352**
+
+December 17, 2026
+
+* Bug fixes and reliability improvements
+"""
+
+
+def test_parse_rendered_markdown():
+    rs = parse(RENDERED)
+    assert [(r.version, r.date) for r in rs] == [
+        ("2.1.353", "December 18, 2026"), ("2.1.352", "December 17, 2026")]
+    assert rs[0].body == "**Added**\n\n* Added X\n\n**90 bug fixes**\n\n* Fixed Y"
+    assert rs[1].body == "* Bug fixes and reliability improvements"
+
+
+def test_bold_section_titles_are_not_versions():
+    rs = parse(RENDERED)
+    assert all(r.version[0].isdigit() and "." in r.version for r in rs)

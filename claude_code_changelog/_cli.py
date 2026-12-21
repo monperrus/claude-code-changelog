@@ -15,6 +15,7 @@ from pathlib import Path
 from ._parse import Release, parse
 
 URL = "https://code.claude.com/docs/en/changelog"
+SENDER = "monperrus-bot@agents.usemajordomo.com"  # kuzymail account and From; must match secretspec.toml
 AUTHOR = "Martin Monperrus (AI-assisted) <martin.monperrus+ai@gnieh.org>"
 
 
@@ -78,7 +79,8 @@ def send_mail(to: str, new: list[Release]) -> None:
     changelog = "\n\n---\n\n".join(r.to_markdown() for r in new)
     body = mail_body(new, str(Path(sys.argv[0]).resolve()), prioritize(changelog))
     subprocess.run(
-        ["kuzymail", "send", "--to", to, "--subject", subject, "--markdown-stdin"],
+        ["kuzymail", "send", "--account", SENDER, "--from", SENDER, "--to", to,
+         "--subject", subject, "--markdown-stdin"],
         input=body, text=True, check=True, capture_output=True,
     )
 
