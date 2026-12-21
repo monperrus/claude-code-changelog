@@ -106,6 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     if not new:
         return 0
     if not a.dry_run:
+        if a.to and not seeding:
+            send_mail(a.to, new)  # before recording: a failed send is retried on the next run
         vdir.mkdir(parents=True, exist_ok=True)
         for r in new:
             (vdir / f"{r.version}.md").write_text(r.to_markdown())
@@ -115,8 +117,6 @@ def main(argv: list[str] | None = None) -> int:
              "-c", f"user.email={AUTHOR.split('<')[1][:-1]}", "commit", "-q", "-m", msg)
         if not a.no_push:
             _git(a.repo, "push", "-q")
-        if a.to and not seeding:
-            send_mail(a.to, new)
     if a.json:
         print(json.dumps({"new": [r.version for r in new], "seeded": seeding, "dry_run": a.dry_run}))
     return 0
