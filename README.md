@@ -12,7 +12,7 @@ Source: the docs page served as markdown (`Accept: text/markdown`), parsed from 
     claude-code-changelog --to you@example.org --json
 
 Emails the entries of each unseen version from `monperrus-bot@agents.usemajordomo.com`
-via `kuzymail send` (the account granted in `secretspec.toml`), then writes
+via `pigeon send` (run it from the folder whose `agent-permissions.toml` grants that account), then writes
 `versions/<version>.md`, commits and pushes; a failed send records nothing, so the next
 run retries it. The email starts with the full path of the script that sent it,
 then an LLM-ranked list of the most important changes (`best-effort-completions.py

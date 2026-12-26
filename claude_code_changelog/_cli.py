@@ -15,7 +15,7 @@ from pathlib import Path
 from ._parse import Release, parse
 
 URL = "https://code.claude.com/docs/en/changelog"
-SENDER = "monperrus-bot@agents.usemajordomo.com"  # kuzymail account and From; must match secretspec.toml
+SENDER = "monperrus-bot@agents.usemajordomo.com"  # granted in agent-permissions.toml
 AUTHOR = "Martin Monperrus (AI-assisted) <martin.monperrus+ai@gnieh.org>"
 
 
@@ -78,11 +78,13 @@ def send_mail(to: str, new: list[Release]) -> None:
         subject = f"Claude Code changelog: {len(new)} new versions ({newest})"
     changelog = "\n\n---\n\n".join(r.to_markdown() for r in new)
     body = mail_body(new, str(Path(sys.argv[0]).resolve()), prioritize(changelog))
-    subprocess.run(
-        ["kuzymail", "send", "--account", SENDER, "--from", SENDER, "--to", to,
-         "--subject", subject, "--markdown-stdin"],
-        input=body, text=True, check=True, capture_output=True,
+    r = subprocess.run(
+        ["/usr/local/bin/pigeon", "send", "--as", f"email:{SENDER}", "--to", f"email:{to}",
+         "--subject", subject, "--markdown", "--text-file", "-"],
+        input=body, text=True, check=False, capture_output=True,
     )
+    if r.returncode:
+        raise RuntimeError(f"pigeon send failed ({r.returncode}): {r.stderr.strip() or r.stdout.strip()}")
 
 
 def main(argv: list[str] | None = None) -> int:
